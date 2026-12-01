@@ -1,0 +1,31 @@
+services:
+  devin-pool:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8787
+      DATA_DIR: /app/data
+      AUTO_REFRESH: ${AUTO_REFRESH:-0}
+      UPSTREAM_ORIGINS: ${UPSTREAM_ORIGINS:-}
+      SWE_RESPONSES_GROUP_ID: ${SWE_RESPONSES_GROUP_ID:-}
+      SWE_RESPONSES_ACCOUNT_ID: ${SWE_RESPONSES_ACCOUNT_ID:-}
+    volumes:
+      - pool-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  pool-data:

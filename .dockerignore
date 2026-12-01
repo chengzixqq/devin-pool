@@ -1,0 +1,12 @@
+data
+.git
+.env
+.env.*
+!.env.example
+node_modules
+coverage
+*.log
+.DS_Store
+._*
+test
+docs
